@@ -4,7 +4,7 @@
 
 [[redirects]]
   from = "/api/*"
-  to = "https://TU-URL-DE-RAILWAY.up.railway.app/api/:splat"
+  to = "https://personal-trainer-production-06b29d10.up.railway.app/api/:splat"
   status = 200
   force = true
 

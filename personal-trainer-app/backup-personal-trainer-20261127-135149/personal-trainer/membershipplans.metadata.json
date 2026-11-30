@@ -1,0 +1,1 @@
+{"indexes":[{"v":{"$numberInt":"2"},"key":{"_id":{"$numberInt":"1"}},"name":"_id_"},{"v":{"$numberInt":"2"},"key":{"trainer":{"$numberInt":"1"}},"name":"trainer_1","background":true}],"uuid":"09cdee6f8f614eabbb29cafc6db0efd9","collectionName":"membershipplans","type":"collection"}
