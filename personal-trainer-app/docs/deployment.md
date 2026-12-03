@@ -1,6 +1,10 @@
 # Despliegue (backend + MongoDB Atlas)
 
-> Estado: la configuración está documentada pero **no se desplegó ni probó en un servicio real** desde este entorno. El frontend todavía no existe.
+> **Estado real de este proyecto:** ya está desplegado y en uso.
+> - **Base de datos:** MongoDB Atlas (plan gratuito M0).
+> - **Backend:** Railway, a partir de este mismo repositorio, con *Root Directory* apuntando a la carpeta `server` del proyecto (en GitHub puede verse como `personal-trainer-app/server` según cómo se haya nombrado la carpeta raíz del repositorio).
+> - **Frontend:** Netlify, con *Base directory* `client` (o `personal-trainer-app/client`, mismo caso), usando el archivo `client/netlify.toml` para reenviar `/api/*` al backend de Railway y mantener las cookies de sesión en el mismo sitio.
+> - El archivo `client/vercel.json` se eliminó: el proyecto ya no usa Vercel (su plan gratuito no permite uso comercial).
 
 ## 1. MongoDB Atlas
 1. Crear un cluster, luego *Database Access* → usuario con rol de lectura/escritura **solo sobre la base** de la app.
@@ -39,14 +43,14 @@ Atlas Backup (snapshots). Probá una restauración en un cluster aparte antes de
 ## 7. Mercado Pago (futuro)
 El modelo `Payment` ya separa `source: 'provider'` e impide duplicados por `provider.externalId`. Falta: cuenta de Mercado Pago, credenciales, endpoint de webhook con verificación de firma y alta de pagos solo desde ese webhook.
 
-## 8. Frontend (React + Vite)
-> No se desplegó desde este entorno; el build de producción sí se generó y se sirvió localmente con `vite preview`.
+## 8. Frontend (React + Vite) — desplegado en Netlify
 
 1. `cd client && npm ci && npm run build` → genera `client/dist` (archivos estáticos).
-2. Publicarlo en Vercel/Netlify/Cloudflare Pages: *Root directory* `client`, *Build command* `npm run build`, *Output* `dist`.
-3. **Cookies de sesión:** el frontend llama a `/api/v1/...` en su mismo dominio. Copiá `client/vercel.example.json` a `client/vercel.json` y reemplazá `TU-BACKEND.example.com` por la URL del backend: así el hosting reenvía `/api/*` y las cookies quedan del mismo sitio (`SameSite=Lax`).
-4. En el backend: `CLIENT_URL` = URL pública exacta del frontend (por ejemplo `https://app.tu-dominio.com`) y `COOKIE_SECURE=true`.
+2. En Netlify: *Base directory* `client`, *Build command* `npm run build`, *Publish directory* `dist`.
+3. **Cookies de sesión:** el frontend llama a `/api/v1/...` en su mismo dominio. El archivo `client/netlify.toml` ya reenvía `/api/*` hacia la URL del backend en Railway (hay que mantenerla actualizada ahí si el backend cambia de URL), así las cookies quedan del mismo sitio (`SameSite=Lax`).
+4. En el backend (Railway → *Variables*): `CLIENT_URL` = URL pública exacta del frontend en Netlify, sin barra final, y `COOKIE_SECURE=true`.
 5. Verificar: abrir la app, ingresar, y en las herramientas del navegador comprobar que las cookies `pt_at`/`pt_rt` tienen `HttpOnly` y `Secure` y que no hay errores en consola.
+6. **Instalación como app (PWA):** el proyecto incluye `vite-plugin-pwa`, con íconos y manifiesto ya configurados. En celulares, la aplicación ofrece un aviso para instalarse desde el navegador (sin tiendas de aplicaciones); en Android se puede instalar directamente, en iPhone se indica el paso manual «Compartir → Agregar a inicio».
 
 ## 9. Dos sitios: panel del entrenador y app de los alumnos
 Un mismo proyecto (`client`) se compila **dos veces**, una por cada público:

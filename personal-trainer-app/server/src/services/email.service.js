@@ -41,11 +41,24 @@ export function sendPasswordResetEmail(user, token) {
   });
 }
 
+// Instrucciones para "instalar" la app desde el navegador (es una PWA: no hace falta tienda de aplicaciones).
+// Varían entre iPhone y Android, y no se puede saber el sistema del alumno desde un correo, así que van las dos.
+const INSTALL_STEPS_TEXT =
+  'Para tenerla como una app en tu celular (no hace falta ninguna tienda, es gratis):\n' +
+  '- iPhone: abrí el enlace con Safari, tocá el ícono de Compartir y elegí "Agregar a inicio".\n' +
+  '- Android: abrí el enlace con Chrome, tocá el menú (⋮) y elegí "Instalar aplicación" o "Agregar a pantalla de inicio".';
+const INSTALL_STEPS_HTML =
+  '<p style="font-size:13px">Para tenerla como una app en tu celular (no hace falta ninguna tienda, es gratis):</p>' +
+  '<ul style="font-size:13px;padding-left:18px;margin:4px 0 12px">' +
+  '<li><strong>iPhone:</strong> abrí el enlace con Safari, tocá el ícono de Compartir y elegí "Agregar a inicio".</li>' +
+  '<li><strong>Android:</strong> abrí el enlace con Chrome, tocá el menú (⋮) y elegí "Instalar aplicación" o "Agregar a pantalla de inicio".</li>' +
+  '</ul>';
+
 export function sendInviteEmail(user, trainerName, token) {
   const url = `${env.STUDENT_URL}/restablecer-contrasena?token=${encodeURIComponent(token)}&invitacion=1`; // las invitaciones son siempre para alumnos
   return send({
     to: user.email, subject: `${trainerName} te invitó a ${env.APP_NAME}`,
-    text: `Hola ${user.name}, ${trainerName} creó tu cuenta. Activala eligiendo tu contraseña: ${url}\n\nEl enlace vence en 7 días.`,
-    html: wrap('Activá tu cuenta', `<p>Hola ${esc(user.name)}, ${esc(trainerName)} creó tu cuenta de entrenamiento.</p>${btn(url, 'Activar mi cuenta')}<p style="font-size:12px">El enlace vence en 7 días.</p>`),
+    text: `Hola ${user.name}, ${trainerName} creó tu cuenta. Activala eligiendo tu contraseña: ${url}\n\nEl enlace vence en 7 días.\n\n${INSTALL_STEPS_TEXT}`,
+    html: wrap('Activá tu cuenta', `<p>Hola ${esc(user.name)}, ${esc(trainerName)} creó tu cuenta de entrenamiento.</p>${btn(url, 'Activar mi cuenta')}<p style="font-size:12px">El enlace vence en 7 días.</p>${INSTALL_STEPS_HTML}`),
   });
 }

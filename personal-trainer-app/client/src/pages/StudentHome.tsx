@@ -55,7 +55,7 @@ export default function StudentHome() {
     <>
       <PageHeader title={`Hola, ${data.firstName}`} description="Tu perfil de entrenamiento." />
       <div className={p.stack}>
-        <Alert tone="info">Tus turnos y tu progreso estarán disponibles en las próximas versiones de la aplicación.</Alert>
+        <Alert tone="info">Las mediciones de tu progreso (peso, medidas corporales) estarán disponibles en las próximas versiones de la aplicación.</Alert>
         <Card title="Mis datos">
           <dl className={p.dl}>
             <div><dt>Nombre</dt><dd>{data.firstName} {data.lastName}</dd></div>

@@ -4,6 +4,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Button } from '../components/ui/Button';
 import { useAuth } from '../context/AuthContext';
 import { initials } from '../utils/format';
+import { InstallPrompt } from './InstallPrompt';
 import s from './layout.module.css';
 
 // `match`: otras rutas que también marcan este ítem como activo (p. ej. Ejercicios vive bajo el mismo ítem que Rutinas).
@@ -79,6 +80,7 @@ export function AppLayout() {
       <aside className={s.sidebar}><Brand /><NavList items={items} /><UserBox /></aside>
 
       <div className={s.content}>
+        <InstallPrompt />
         <header className={s.topbar}>
           <Brand />
           <button ref={menuBtn} className={s.iconBtn} aria-label="Abrir menú" aria-expanded={open} aria-controls="menu-movil" onClick={() => setOpen(true)}><Menu size={22} aria-hidden="true" /></button>
