@@ -53,7 +53,7 @@ async function fetchCsrfToken(): Promise<string> {
       throw new ApiError(
         res.status,
         'CSRF_MISSING',
-        'El servidor no devolviÃ³ un token de seguridad vÃ¡lido.'
+        'El servidor no devolvió un token de seguridad válido.'
       );
     }
 
@@ -202,7 +202,7 @@ export async function request<T>(
     throw new ApiError(
       0,
       'NETWORK_ERROR',
-      'No hay conexiÃ³n con el servidor. RevisÃ¡ tu internet e intentÃ¡ de nuevo.'
+      'No hay conexión con el servidor. Revisá tu internet e intentá de nuevo.'
     );
   }
 
@@ -245,7 +245,7 @@ export async function request<T>(
     throw new ApiError(
       res.status,
       err?.code ?? 'HTTP_ERROR',
-      err?.message ?? 'OcurriÃ³ un error inesperado.',
+      err?.message ?? 'Ocurrió un error inesperado.',
       err?.details,
       err?.requestId
     );
@@ -276,7 +276,7 @@ export const api = {
     request<T>('DELETE', path, {}),
 };
 
-// Convierte los errores de validaciÃ³n del servidor en { campo: mensaje }.
+// Convierte los errores de validación del servidor en { campo: mensaje }.
 export function fieldErrors(err: unknown): Record<string, string> {
   if (!(err instanceof ApiError) || !err.details) return {};
 
