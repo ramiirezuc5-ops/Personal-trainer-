@@ -33,7 +33,7 @@ router.get('/:id', h(async (req, res) => res.json(await students.getStudent(req.
 router.patch('/:id', validate(v.studentUpdate), h(async (req, res) => res.json(await students.updateStudent(req.user.id, req.params.id, req.body))));
 router.post('/:id/deactivate', h(async (req, res) => res.json(await students.deactivateStudent(req.user.id, req.params.id))));
 router.post('/:id/reactivate', h(async (req, res) => res.json(await students.reactivateStudent(req.user, req.params.id, meta(req)))));
-router.post('/:id/resend-invite', h(async (req, res) => { await students.resendInvite(req.user, req.params.id, meta(req)); res.status(202).json({ message: 'Invitación enviada.' }); }));
+router.post('/:id/resend-invite', h(async (req, res) => { const { inviteUrl } = await students.resendInvite(req.user, req.params.id, meta(req)); res.status(202).json({ message: 'Invitación enviada.', inviteUrl }); }));
 
 router.get('/:id/workouts', validate(v.rangeQuery, 'query'), h(async (req, res) => res.json(await workouts.listWorkouts(scope(req), req.query))));
 router.get('/:id/compliance', validate(period, 'query'), h(async (req, res) => res.json(await workouts.compliance(scope(req), req.query.from, req.query.to))));

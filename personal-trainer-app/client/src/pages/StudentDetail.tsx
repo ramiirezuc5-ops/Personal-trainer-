@@ -1,4 +1,4 @@
-import { Calendar, ClipboardList, MailPlus, Pencil, UserCheck, UserX } from 'lucide-react';
+import { Calendar, ClipboardList, MailPlus, MessageCircle, Pencil, UserCheck, UserX } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
@@ -12,6 +12,7 @@ import { useAsync } from '../hooks/useAsync';
 import { ApiError } from '../services/api';
 import { studentsApi } from '../services/endpoints';
 import { formatCalendarDate, formatDate, formatDateTime, LEVEL_LABEL, STATUS_LABEL } from '../utils/format';
+import { buildInviteWhatsAppUrl } from '../utils/whatsapp';
 import p from './pages.module.css';
 import { StudentBilling } from './StudentBilling';
 import { StudentForm } from './StudentForm';
@@ -32,6 +33,19 @@ export default function StudentDetail() {
     try { await action(); notify(okMessage); reload(); }
     catch (err) { notify(err instanceof ApiError ? err.message : 'No se pudo completar la acción.', 'danger'); }
     finally { setBusy(false); setConfirm(false); }
+  }
+
+  // Genera un enlace nuevo (igual que "Reenviar invitación") y abre WhatsApp con el mensaje ya escrito,
+  // para que el entrenador elija el contacto y lo mande él mismo, sin depender de que llegue el correo.
+  async function sendViaWhatsApp(firstName: string) {
+    setBusy(true);
+    try {
+      const res = await studentsApi.resendInvite(data!.id);
+      if (res.inviteUrl) window.open(buildInviteWhatsAppUrl(firstName, res.inviteUrl), '_blank', 'noopener,noreferrer');
+      else notify('No se pudo generar el enlace de invitación.', 'danger');
+      reload();
+    } catch (err) { notify(err instanceof ApiError ? err.message : 'No se pudo generar la invitación.', 'danger'); }
+    finally { setBusy(false); }
   }
 
   if (loading && !data) return <LoadingBlock label="Cargando ficha…" />;
@@ -55,6 +69,7 @@ export default function StudentDetail() {
             <LinkButton to={`/rutinas/nueva?alumno=${data.id}`} variant="secondary" icon={<ClipboardList size={16} aria-hidden="true" />}>Nueva rutina</LinkButton>
             <LinkButton to={`/agenda?alumno=${data.id}`} variant="secondary" icon={<Calendar size={16} aria-hidden="true" />}>Ver agenda</LinkButton>
             {data.status === 'pending' && <Button variant="secondary" icon={<MailPlus size={16} aria-hidden="true" />} loading={busy} onClick={() => void run(() => studentsApi.resendInvite(data.id), 'Invitación reenviada.')}>Reenviar invitación</Button>}
+            {data.status === 'pending' && <Button variant="secondary" icon={<MessageCircle size={16} aria-hidden="true" />} loading={busy} onClick={() => void sendViaWhatsApp(data.firstName)}>Enviar por WhatsApp</Button>}
             {data.status === 'inactive'
               ? <Button icon={<UserCheck size={16} aria-hidden="true" />} loading={busy} onClick={() => void run(() => studentsApi.reactivate(data.id), 'Alumno reactivado.')}>Reactivar</Button>
               : <Button variant="danger" icon={<UserX size={16} aria-hidden="true" />} onClick={() => setConfirm(true)}>Desactivar</Button>}

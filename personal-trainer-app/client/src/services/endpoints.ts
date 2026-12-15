@@ -1,4 +1,4 @@
-import type { Appointment, AppointmentInput, AppointmentListParams, Availability, BaseLibraryResult, BookingInput, Compliance, Dashboard, MembershipInput, MyBilling, MyMembership, PaymentInput, PaymentRow, PendingRow, Plan, PlanInput, RevenueSummary, Exercise, ExerciseInput, MyRoutineSummary, Paged, RoutineCore, RoutineDetail, RoutineInput, RoutineStatus, RoutineSummary, Student, StudentDetail, StudentInput, TrainerSettings, TrainerSettingsInput, User, WorkoutInput, WorkoutRecord } from '../types/api';
+import type { Appointment, AppointmentInput, AppointmentListParams, Availability, BaseLibraryResult, BookingInput, Compliance, Dashboard, InviteResult, MembershipInput, MyBilling, MyMembership, PaymentInput, PaymentRow, PendingRow, Plan, PlanInput, RevenueSummary, Exercise, ExerciseInput, MyRoutineSummary, Paged, RoutineCore, RoutineDetail, RoutineInput, RoutineStatus, RoutineSummary, Student, StudentDetail, StudentInput, TrainerSettings, TrainerSettingsInput, User, WorkoutInput, WorkoutRecord } from '../types/api';
 import { api } from './api';
 
 export const authApi = {
@@ -15,11 +15,11 @@ export interface StudentListParams { q?: string; status?: string; level?: string
 export const studentsApi = {
   list: (params: StudentListParams) => api.get<Paged<Student>>('/students', { ...params }),
   get: (id: string) => api.get<StudentDetail>(`/students/${id}`),
-  create: (input: StudentInput) => api.post<Student>('/students', input),
+  create: (input: StudentInput) => api.post<Student & InviteResult>('/students', input),
   update: (id: string, input: Partial<StudentInput>) => api.patch<Student>(`/students/${id}`, input),
   deactivate: (id: string) => api.post<Student>(`/students/${id}/deactivate`),
   reactivate: (id: string) => api.post<Student>(`/students/${id}/reactivate`),
-  resendInvite: (id: string) => api.post<{ message: string }>(`/students/${id}/resend-invite`),
+  resendInvite: (id: string) => api.post<{ message: string } & InviteResult>(`/students/${id}/resend-invite`),
 };
 
 export const meApi = {

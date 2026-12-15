@@ -12,6 +12,7 @@ import { logger } from '../utils/logger.js';
 import { isDup, oid } from '../utils/mongo.js';
 import { escapeRegex, pageInfo, pageResult } from '../utils/pagination.js';
 import { randomToken } from '../utils/tokens.js';
+import { env } from '../config/env.js';
 import { createToken, hashPassword, INVITE_TTL_MS } from './auth.service.js';
 import { sendInviteEmail } from './email.service.js';
 
@@ -24,10 +25,13 @@ export function serializeStudent(p, u, { forStudent = false } = {}) {
   return forStudent ? base : { ...base, notes: p.notes }; // las observaciones del entrenador son privadas
 }
 
+// Devuelve también el enlace, para que el entrenador pueda compartirlo él mismo (por ejemplo, por WhatsApp)
+// si el correo no llega o prefiere mandarlo a mano. El envío por correo sigue intentándose igual.
 async function sendInvite(trainerName, user, meta) {
   await AuthToken.deleteMany({ user: user._id, type: TOKEN_TYPES.INVITE, usedAt: null });
   const token = await createToken(user._id, TOKEN_TYPES.INVITE, INVITE_TTL_MS, meta);
   sendInviteEmail(user, trainerName, token).catch((err) => logger.error({ err }, 'Fallo al enviar invitación'));
+  return `${env.STUDENT_URL}/restablecer-contrasena?token=${encodeURIComponent(token)}&invitacion=1`;
 }
 
 export async function createStudent(trainer, input, meta) {
@@ -50,8 +54,8 @@ export async function createStudent(trainer, input, meta) {
     await User.deleteOne({ _id: user._id }); // no dejar usuarios sin ficha
     throw err;
   }
-  await sendInvite(trainer.name, user, meta);
-  return serializeStudent(profile, user);
+  const inviteUrl = await sendInvite(trainer.name, user, meta);
+  return { ...serializeStudent(profile, user), inviteUrl };
 }
 
 export async function listStudents(trainerId, q) {
@@ -128,7 +132,8 @@ export async function reactivateStudent(trainer, id, meta) {
 export async function resendInvite(trainer, id, meta) {
   const { user } = await loadOwned(trainer.id, id);
   if (user.status !== USER_STATUS.PENDING) throw conflict('La cuenta ya fue activada.', 'ALREADY_ACTIVE');
-  await sendInvite(trainer.name, user, meta);
+  const inviteUrl = await sendInvite(trainer.name, user, meta);
+  return { inviteUrl };
 }
 
 /* ---------- el propio alumno ---------- */

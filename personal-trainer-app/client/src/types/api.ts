@@ -9,6 +9,8 @@ export interface Student {
   phone: string; birthDate: string | null; goal: string; experienceLevel: Level; availability: string;
   notes?: string; studentEditableFields: string[]; joinedAt: string; createdAt: string;
 }
+// El enlace de invitación, para compartirlo a mano (por ejemplo, por WhatsApp) además del correo automático.
+export interface InviteResult { inviteUrl?: string }
 export interface StudentDetail extends Student {
   summary: {
     activeRoutines: number; lastWorkoutAt: string | null;
