@@ -71,3 +71,10 @@
   border: 0; background: transparent; color: var(--color-text-muted); border-radius: var(--radius-md); cursor: pointer; flex-shrink: 0;
 }
 .installClose:hover { background: var(--color-surface-2); color: var(--color-text); }
+
+/* En celular, el texto arriba y los botones abajo, en vez de apretarse todo en una sola fila. */
+@media (max-width: 480px) {
+  .installBanner { flex-direction: column; align-items: stretch; gap: var(--space-2); font-size: var(--text-xs); }
+  .installActions { justify-content: flex-end; }
+  .installBtn { flex: 1; text-align: center; }
+}

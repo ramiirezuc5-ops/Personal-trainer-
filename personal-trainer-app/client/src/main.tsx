@@ -1,5 +1,3 @@
-// Primera línea a propósito: captura el aviso de instalación del navegador desde el arranque mismo,
-// antes de que se monte nada (incluso antes de la pantalla de login). Ver pwaInstall.ts.
 import './pwaInstall';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

@@ -9,3 +9,5 @@ interface ImportMetaEnv {
   /** Dirección del panel del entrenador (se usa en la app de los alumnos). */
   readonly VITE_TRAINER_APP_URL?: string;
 }
+ 
+

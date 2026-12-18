@@ -3,8 +3,6 @@ import { useEffect, useState } from 'react';
 import { getInstallEvent, onInstallEvent, clearInstallEvent, type BeforeInstallPromptEvent } from '../pwaInstall';
 import s from './layout.module.css';
 
-const DISMISSED_KEY = 'pt_install_dismissed';
-
 function isStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   // iOS Safari expone navigator.standalone; el resto sigue el estándar display-mode.
@@ -17,43 +15,36 @@ function isIOS(): boolean {
 }
 
 /**
- * Sugiere instalar la app como PWA. En Android/Chrome ofrece el botón nativo de instalación,
- * usando el aviso que `pwaInstall.ts` capturó desde el arranque de la app (puede haber llegado
- * antes de iniciar sesión). En iPhone (que no soporta esto) muestra los pasos manuales. No vuelve
- * a aparecer una vez cerrado, ni si la app ya se está usando instalada.
+ * Sugiere instalar la app como PWA. Es permanente a propósito: solo se oculta si la app ya está
+ * instalada (se detecta el modo standalone). Cerrarlo con la X lo saca de esta sesión nada más;
+ * en la próxima visita, si todavía no se instaló, vuelve a aparecer.
  */
 export function InstallPrompt() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(() => getInstallEvent());
-  const [dismissed, setDismissed] = useState(true); // arranca oculto hasta confirmar las condiciones, para no parpadear
+  const [hiddenThisVisit, setHiddenThisVisit] = useState(false);
+  const [installed, setInstalled] = useState(isStandalone);
   const [ios, setIos] = useState(false);
 
   useEffect(() => {
-    let alreadyDismissed = false;
-    try { alreadyDismissed = localStorage.getItem(DISMISSED_KEY) === '1'; } catch { /* sin almacenamiento disponible */ }
-    if (isStandalone() || alreadyDismissed) return;
-
     setIos(isIOS());
-    setDismissed(false);
-
-    // Por si el aviso todavía no había llegado cuando se montó este componente.
-    return onInstallEvent(setDeferred);
+    const unsubscribe = onInstallEvent(setDeferred);
+    // Si Android confirma la instalación por fuera del botón (por ejemplo, desde el menú del navegador),
+    // esto lo detecta igual y el cartel deja de insistir.
+    const onInstalled = () => setInstalled(true);
+    window.addEventListener('appinstalled', onInstalled);
+    return () => { unsubscribe(); window.removeEventListener('appinstalled', onInstalled); };
   }, []);
-
-  function dismiss() {
-    setDismissed(true);
-    try { localStorage.setItem(DISMISSED_KEY, '1'); } catch { /* sin almacenamiento disponible */ }
-  }
 
   async function install() {
     if (!deferred) return;
     await deferred.prompt();
-    await deferred.userChoice; // se descarta tanto si acepta como si rechaza: el evento solo sirve una vez
+    const { outcome } = await deferred.userChoice;
     setDeferred(null);
     clearInstallEvent();
-    dismiss();
+    if (outcome === 'accepted') setInstalled(true);
   }
 
-  if (dismissed) return null;
+  if (installed || hiddenThisVisit) return null;
 
   return (
     <div className={s.installBanner} role="region" aria-label="Instalar la aplicación">
@@ -66,7 +57,7 @@ export function InstallPrompt() {
       </div>
       <div className={s.installActions}>
         {!ios && deferred && <button type="button" className={s.installBtn} onClick={() => void install()}><Download size={14} aria-hidden="true" style={{ marginRight: 6, verticalAlign: '-2px' }} />Instalar</button>}
-        <button type="button" className={s.installClose} aria-label="Cerrar este aviso" onClick={dismiss}><X size={18} aria-hidden="true" /></button>
+        <button type="button" className={s.installClose} aria-label="Ocultar por ahora (vuelve a aparecer en la próxima visita)" onClick={() => setHiddenThisVisit(true)}><X size={18} aria-hidden="true" /></button>
       </div>
     </div>
   );
